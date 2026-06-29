@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="./style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <table id="library"></table>
+
+    <p></p>
+
+    <form id="libraryForm">
+      <div>
+        <label for="title">Title: </label>
+        <input value="" id="title" name="title" />
+      </div>
+      <div>
+        <label for="author">Author: </label>
+        <input value="" id="author" name="author" />
+      </div>
+      <div>
+        <label for="pages">Pages: </label>
+        <input type="number" value="0" id="pages" name="pages" />
+      </div>
+      <div>
+        <label for="read">Read: </label>
+        <input type="checkbox" id="read" name="read" checked />
+      </div>
+      <button>Save</button>
+    </form>
+
+    <script src="src/main.js"></script>
+  </body>
+</html>
