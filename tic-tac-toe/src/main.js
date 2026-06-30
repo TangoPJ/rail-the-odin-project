@@ -1,14 +1,16 @@
 import './style.css';
 
-const Gameboard = (() => {
-  const size = 3;
+const BOARD_SIZE = 3;
 
-  let board = Array.from({ length: size }, () => new Array(size).fill(null));
+const Gameboard = (() => {
+  let board = Array.from({ length: BOARD_SIZE }, () =>
+    new Array(BOARD_SIZE).fill(null)
+  );
 
   const getBoard = () => board;
 
   const placeMark = (x, y, symbol) => {
-    if (x < 0 || x >= size || y < 0 || y >= size) {
+    if (x < 0 || x >= BOARD_SIZE || y < 0 || y >= BOARD_SIZE) {
       return { success: false, reason: 'Out of bounds' };
     }
     if (board[x][y] !== null) {
@@ -19,7 +21,9 @@ const Gameboard = (() => {
   };
 
   const reset = () => {
-    board = Array.from({ length: size }, () => new Array(size).fill(null));
+    board = Array.from({ length: BOARD_SIZE }, () =>
+      new Array(BOARD_SIZE).fill(null)
+    );
   };
 
   const checkWinner = () => {
@@ -61,6 +65,7 @@ const Gameboard = (() => {
     }
 
     const [first2, ...rest2] = list2;
+
     if (first2 !== null && rest2.every((item) => item === first2)) {
       return first2;
     }
@@ -96,6 +101,11 @@ const GameController = (() => {
     activePlayerIndex = activePlayerIndex === 0 ? 1 : 0;
   };
 
+  const setName = (player, name) => {
+    if (name === '') return;
+    players[player].name = name;
+  };
+
   const restartGame = () => {
     Gameboard.reset();
     activePlayerIndex = 0;
@@ -119,16 +129,15 @@ const GameController = (() => {
 
     if (winner) {
       gameOver = true;
-      console.log(`${getActivePlayer().name} wins!`);
+      const { name } = players.find((player) => player.symbol === winner);
       return {
         ...result,
         gameOver: true,
-        winner,
+        winner: name,
       };
     }
 
     if (Gameboard.checkTie()) {
-      console.log('Tie!');
       return { ...result, gameOver: true, tie: true };
     }
 
@@ -141,15 +150,72 @@ const GameController = (() => {
     playRound,
     getActivePlayer,
     restartGame,
+    setName,
   };
 })();
 
-const { playRound, getActivePlayer } = GameController;
+const { playRound, restartGame, setName } = GameController;
 
-playRound(1, 1); // 'X'
-playRound(1, 2); // 'O'
-playRound(0, 1); // 'X'
-playRound(2, 2); // 'O'
-playRound(2, 1); // 'X'
+const firstPlayer = document.querySelector('#firstPlayer');
+const secondPlayer = document.querySelector('#secondPlayer');
 
-// Result: "Player 1 wins!"
+firstPlayer.addEventListener('blur', (e) => {
+  setName(0, e.target.value);
+});
+
+secondPlayer.addEventListener('blur', (e) => {
+  setName(1, e.target.value);
+});
+
+const DisplayController = (() => {
+  const buildGrid = () => {
+    const gameBoardContainer = document.querySelector('#gameboard');
+    const board = Gameboard.getBoard();
+    const fragment = document.createDocumentFragment();
+
+    board.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      row.forEach((_, j) => {
+        const td = document.createElement('td');
+        td.dataset.row = i;
+        td.dataset.col = j;
+        td.addEventListener('click', () => {
+          const result = playRound(i, j);
+          if (!result.success) return;
+          updateCells();
+          if (result.gameOver) {
+            const resultDisplay = document.querySelector('#result');
+            resultDisplay.textContent = result.winner
+              ? `${result.winner} wins!`
+              : 'Tie!';
+          }
+        });
+        tr.appendChild(td);
+      });
+      fragment.appendChild(tr);
+    });
+
+    gameBoardContainer.appendChild(fragment);
+  };
+
+  function updateCells() {
+    const board = Gameboard.getBoard();
+    document.querySelectorAll('#gameboard td').forEach((td) => {
+      const row = Number(td.dataset.row);
+      const col = Number(td.dataset.col);
+      td.textContent = board[row][col] ?? '';
+    });
+  }
+
+  return { buildGrid, updateCells };
+})();
+
+DisplayController.buildGrid();
+
+const resetButton = document.querySelector('#resetButton');
+
+resetButton.addEventListener('click', () => {
+  restartGame();
+  DisplayController.updateCells();
+  document.querySelector('#result').textContent = '';
+});

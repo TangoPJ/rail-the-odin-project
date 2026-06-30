@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,7 +7,13 @@
     <title>Vite + JS</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="container">
+      <input type="text" id="firstPlayer" />
+      <input type="text" id="secondPlayer" />
+      <table id="gameboard"></table>
+      <div id="result"></div>
+      <button id="resetButton">Reset game</button>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
